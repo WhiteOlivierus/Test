@@ -6,13 +6,20 @@ using Swashbuckle.AspNetCore.SwaggerGen;
 
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 
+builder.Services.AddCors(o =>
+{
+    o.AddDefaultPolicy(s => s.AllowAnyHeader().AllowAnyMethod().SetIsOriginAllowed(origin => true));
+});
 builder.Services.AddOpenApi();
+builder.Services.AddSwaggerDocument();
 builder.Services.AddSwaggerGen(options =>
 {
     options.MapStronglyTypedIds(typeof(UserId).Assembly);
 });
 
 WebApplication app = builder.Build();
+
+app.UseCors();
 
 if (app.Environment.IsDevelopment())
 {
@@ -23,45 +30,36 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
-
 app.MapPost("/", ([FromBody] Request request) => Results.Ok(request));
 
-app.MapGet("/", ([FromQuery]UserId UserId,[FromQuery] SessionId SessionId) => Results.Ok(new {UserId, SessionId}));
+app.MapPost("/file", ([FromForm] CreateFileRequest request) => 
+         Results.Ok(request.File.FileName))
+    .Produces<string>()
+    .DisableAntiforgery();
+
+app.MapGet("/", ([FromQuery] UserId userId, [FromQuery] SessionId sessionId) => Results.Ok(new { UserId = userId, SessionId = sessionId }));
 
 app.Run();
+
+record struct CreateFileRequest([FromForm] IFormFile File);
 
 record struct Request(UserId UserId, SessionId SessionId);
 
 [StronglyTypedId(typeof(Guid))]
-partial struct UserId
-{
-}
+readonly partial struct UserId;
 
 [StronglyTypedId(typeof(int))]
-partial struct SessionId
-{
-}
-
+readonly partial struct SessionId;
 
 public static class StronglyTypedIdSwaggerExtensions
 {
     public static void MapStronglyTypedIds(this SwaggerGenOptions options, Assembly assembly)
     {
-        var types = assembly.GetTypes();
-        var enumerable = types.Where(t =>
-            t.GetProperty(nameof(SessionId.Value))?.GetCustomAttribute(typeof(GeneratedCodeAttribute), inherit: true) !=
-            null);
-        var idTypes = enumerable
-            .Select(t => new
-            {
-                Type = t,
-                Attribute = t.GetProperty(nameof(SessionId.Value))!.PropertyType
-            });
-
-        foreach (var item in idTypes)
-        {
-            options.MapType(item.Type, () => CreateSchema(item.Attribute));
-        }
+        assembly
+            .GetTypes()
+            .Where(t => t.GetProperty(nameof(SessionId.Value))?.GetCustomAttribute(typeof(GeneratedCodeAttribute), inherit: true) != null)
+            .ToList()
+            .ForEach(t => options.MapType(t, () => CreateSchema(t.GetProperty(nameof(SessionId.Value))!.PropertyType)));
     }
 
     private static OpenApiSchema CreateSchema(Type type) =>
@@ -76,12 +74,14 @@ public static class StronglyTypedIdSwaggerExtensions
             _ when type == typeof(int) => new OpenApiSchema
             {
                 Type = JsonSchemaType.Integer,
-                Format = "int32"
+                Format = "int32",
+                Default = 0
             },
             _ when type == typeof(long) => new OpenApiSchema
             {
                 Type = JsonSchemaType.Integer,
-                Format = "int64"
+                Format = "int64",
+                Default = 0
             },
             _ => new OpenApiSchema { Type = JsonSchemaType.String }
         };

@@ -1,0 +1,157 @@
+{
+  "x-generator": "NSwag v14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))",
+  "swagger": "2.0",
+  "info": {
+    "title": "My Title",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/": {
+      "post": {
+        "operationId": "Post",
+        "consumes": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "request",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/Request"
+            },
+            "x-nullable": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        }
+      },
+      "get": {
+        "operationId": "Get",
+        "parameters": [
+          {
+            "type": "object",
+            "name": "userId",
+            "in": "query",
+            "required": true,
+            "x-schema": {
+              "$ref": "#/definitions/UserId"
+            },
+            "x-nullable": false
+          },
+          {
+            "type": "object",
+            "name": "sessionId",
+            "in": "query",
+            "required": true,
+            "x-schema": {
+              "$ref": "#/definitions/SessionId"
+            },
+            "x-nullable": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        }
+      }
+    },
+    "/file": {
+      "post": {
+        "operationId": "PostFile",
+        "consumes": [
+          "multipart/form-data",
+          "application/x-www-form-urlencoded"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "type": "object",
+            "name": "request",
+            "in": "query",
+            "required": true,
+            "x-schema": {
+              "$ref": "#/definitions/CreateFileRequest"
+            },
+            "x-nullable": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "x-nullable": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "Request": {
+      "type": "object",
+      "required": [
+        "userId",
+        "sessionId"
+      ],
+      "properties": {
+        "userId": {
+          "$ref": "#/definitions/UserId"
+        },
+        "sessionId": {
+          "$ref": "#/definitions/SessionId"
+        }
+      }
+    },
+    "UserId": {
+      "type": "object",
+      "required": [
+        "value",
+        "valueAsString"
+      ],
+      "properties": {
+        "value": {
+          "type": "string",
+          "format": "guid"
+        },
+        "valueAsString": {
+          "type": "string"
+        }
+      }
+    },
+    "SessionId": {
+      "type": "object",
+      "required": [
+        "value",
+        "valueAsString"
+      ],
+      "properties": {
+        "value": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "valueAsString": {
+          "type": "string"
+        }
+      }
+    },
+    "CreateFileRequest": {
+      "type": "object",
+      "required": [
+        "file"
+      ],
+      "properties": {
+        "file": {
+          "type": "file"
+        }
+      }
+    }
+  }
+}
